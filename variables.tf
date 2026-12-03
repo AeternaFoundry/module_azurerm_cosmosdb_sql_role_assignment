@@ -54,6 +54,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_role_assignments : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_role_assignments : (
+        can(regex("^[-a-z0-9]{3,50}$", v.account_name))
+      )
+    ])
+    error_message = "[from validate.CosmosAccountName: must match ^[-a-z0-9]{3,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_role_assignments : (
         can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.principal_id))
       )
     ])
@@ -67,6 +83,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
